@@ -1,0 +1,36 @@
+class RiskEngine:
+    def __init__(self, max_daily_loss_pct=2.0, max_trade_risk_pct=1.0):
+        self.max_daily_loss_pct = max_daily_loss_pct
+        self.max_trade_risk_pct = max_trade_risk_pct
+
+    def evaluate_trade(self, signal: dict, account_balance: float, current_daily_loss_pct: float, open_trades_count: int, atr_value: float = 2.0) -> dict:
+        if current_daily_loss_pct >= self.max_daily_loss_pct or open_trades_count >= 1:
+            return {'approved': False, 'reason': 'Risk Limit Exceeded'}
+
+        entry = signal['entry_price']
+        action = signal['action']
+
+        sl_distance = max(4.0, round(atr_value * 1.5, 2))
+        tp_distance = round(sl_distance * 2.2, 2)
+
+        if action == 'BUY':
+            sl = round(entry - sl_distance, 2)
+            tp = round(entry + tp_distance, 2)
+        else:
+            sl = round(entry + sl_distance, 2)
+            tp = round(entry - tp_distance, 2)
+
+        risk_amount = account_balance * (self.max_trade_risk_pct / 100.0)
+        lot_size = round(risk_amount / (sl_distance * 100), 2)
+        lot_size = max(0.10, lot_size)
+
+        return {
+            'approved': True,
+            'type': action,
+            'entry_price': entry,
+            'stop_loss': sl,
+            'take_profit': tp,
+            'lot_size': lot_size,
+            'rsi': signal.get('rsi'),
+            'adx': signal.get('adx')
+        }

@@ -1,0 +1,12 @@
+bot_name: "GoldTradingBot"
+version: "1.0.0"
+
+trading:
+  symbol: "XAUUSD"
+  timeframe: "M15"
+  mode: "paper_trading"
+
+risk:
+  max_daily_loss_pct: 2.0
+  max_trade_risk_pct: 1.0
+  max_open_trades: 1
