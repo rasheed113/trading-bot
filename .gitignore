@@ -6,3 +6,5 @@ __pycache__/
 *.db
 *.zip
 .env
+.env.*
+!.env.example
